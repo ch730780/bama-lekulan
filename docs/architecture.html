@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>במה לכולן – ארכיטקטורה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: חם, ברור ומעודד – הסבר לבעלת הפרויקט, לא מסמך טכני יבש
+IDEA: תוכניית הצגה של ערב בסמינר – וילון, במה, זרקור
+PICTURE: תרשים שכבות בצורת במה: מסכים מקדימה, "המוח" באמצע, קובץ הנתונים מאחורי הקלעים
+COLOUR and TYPE: בורדו של וילון, זהב של זרקור, לבן; Frank Ruhl Libre לכותרות, Assistant לטקסט
+LAYOUT: רצועת וילון מלאה עם השם, תרשים, ואחריו פרקים רגועים עם טבלאות
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16090d);--ink:light-dark(#22131a,#f4e9ec);--soft:light-dark(#6b5560,#c3aab4);
+--cur:light-dark(#6e1230,#4a0c20);--cur2:light-dark(#8d1c3f,#661433);--gold:light-dark(#f2b632,#f5c454);
+--panel:light-dark(#f8f1f3,#24121a);--line:light-dark(#e4d3d9,#3b2029);
+--ok:light-dark(#1f7a4d,#5fd39a);--mid:light-dark(#a86a00,#f5c454);--bad:light-dark(#b3203d,#ff7b93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
+p{max-width:68ch;margin:.4em 0 .9em}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+html{scroll-padding-top:72px}
+/* curtain */
+.hero{background:repeating-linear-gradient(90deg,var(--cur) 0 38px,var(--cur2) 38px 76px);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-30% 20% auto 20%;height:160%;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--gold) 45%,transparent),transparent 65%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:28px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
+.hero h1{font-size:clamp(44px,7vw,84px);font-weight:900;margin:0}
+.hero .sub{font-size:20px;opacity:.92;max-width:34ch}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.names span{border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:4px 14px;font-size:15px}
+/* stage diagram */
+.stage{display:grid;gap:10px}
+.layer{border-radius:14px;padding:14px 18px;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.layer b{display:block;font-family:"Frank Ruhl Libre",serif;font-size:20px}
+.layer small{font-size:15px;opacity:.85}
+.l1{background:var(--gold);color:#2a1300}
+.l2{background:#fff;color:#3a0c1d}
+.l3{background:#2a0a16;color:#f6dbe3;border:1px dashed rgba(255,255,255,.4)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips i{font-style:normal;font-size:14px;background:rgba(0,0,0,.08);border-radius:8px;padding:2px 9px}
+.l3 .chips i{background:rgba(255,255,255,.12)}
+.arrow{text-align:center;font-size:15px;opacity:.9}
+/* nav */
+.scroll{overflow-x:auto;display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px;font-weight:600}
+.scroll a:hover,.scroll a:focus-visible{background:var(--panel);outline:2px solid var(--gold)}
+@media(min-width:900px){.scroll{position:sticky;top:0;z-index:5}}
+/* content */
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--panel);border-radius:14px;padding:18px 20px}
+.card h3{margin-bottom:.2em}
+.why{border-inline-start:4px solid var(--gold);padding-inline-start:14px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:15px;color:var(--soft);font-weight:700}
+td.n{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.alt{background:var(--panel)}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.steps .num{width:44px;height:44px;border-radius:50%;background:var(--cur);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px}
+.flow span{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.flow em{font-style:normal;color:var(--soft)}
+.ex{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>במה לכולן</h1>
+      <p class="sub">תוכנה למורה, בלי אינטרנט: רואים מי כבר נבחרה, למה ומתי, ורואים מי עוד לא נבחרה.</p>
+      <div class="names" aria-label="שמות חלופיים"><span>שמות נוספים לבחירה:</span><span>תור לכל אחת</span><span>זרקור</span><span>סבב הוגן</span></div>
+    </div>
+    <div class="stage" role="img" aria-label="שלוש שכבות התוכנה">
+      <div class="layer l1"><b>מה שהמורה רואה (מסכים)</b>
+        <div class="chips"><i>חיפוש בת</i><i>הזנת דף בחירות</i><i>עריכה ומחיקה</i><i>מי לא נבחרה</i><i>ניהול</i><i>גיבוי</i></div></div>
+      <div class="arrow">▼ מבקשים ומקבלים מידע ▲</div>
+      <div class="layer l2"><b>המוח (חוקים וחישובים)</b>
+        <div class="chips"><i>ספירת בחירות</i><i>הצגת היסטוריה</i><i>חישוב שנתון</i><i>בדיקת כפילויות</i></div></div>
+      <div class="arrow">▼ שומר וקורא ▲</div>
+      <div class="layer l3"><b>מאחורי הקלעים: קובץ הנתונים</b>
+        <div class="chips"><i>בנות</i><i>תוכניות</i><i>תפקידים</i><i>בחירות</i><i>גיבויים אוטומטיים</i></div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="פרקים">
+  <a href="#tech">הטכנולוגיה ולמה</a><a href="#computers">כמה מחשבים</a><a href="#data">איך שומרים</a>
+  <a href="#screens">המסכים</a><a href="#changes">עריכה ומחיקה</a><a href="#score">מה המורה רואה</a><a href="#years">שנים</a><a href="#plan">שלבי עבודה</a><a href="#need">מה צריך</a>
+</nav>
+
+<main>
+<section class="band" id="tech"><div class="wrap">
+  <h2>תוכנה רגילה שמותקנת על המחשב, בלי אתר</h2>
+  <p>נבנה את התוכנה בשפות של אתרי אינטרנט (HTML, CSS, JavaScript), ונארוז אותה עם כלי שנקרא <b>Electron</b>. בסוף יוצא קובץ התקנה רגיל ל־Windows. המורה מתקינה פעם אחת, לוחצת על אייקון, והתוכנה נפתחת בחלון משלה. לא צריך דפדפן ולא צריך אינטרנט.</p>
+  <div class="grid">
+    <div class="card"><h3>למה לא אתר?</h3><p>אתר צריך אינטרנט ושרת, וזה עולה כסף. חוץ מזה, מידע על תלמידות יישב אצל מישהו אחר.</p></div>
+    <div class="card"><h3>למה לא אקסל?</h3><p>אקסל שומר טבלה, אבל לא יקפיץ אזהרה בזמן ההקלדה ולא ימליץ על בנות. עם 600 בנות הוא גם נהיה מסורבל מהר.</p></div>
+    <div class="card"><h3>למה Electron?</h3><p>אותן שפות שתלמדי ממילא, עברית ומימין לשמאל עובדות בקלות, ואפשר לעצב את המסכים יפה. תוכנות כמו VS Code ו־WhatsApp למחשב בנויות ככה.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="computers"><div class="wrap">
+  <h2>אפשר להשתמש בכמה מחשבים, בתנאי אחד</h2>
+  <p>כן, אפשר להתקין את התוכנה על כמה מחשבים. כל המידע נמצא ב<b>קובץ אחד</b>, ומה שחשוב הוא איפה הקובץ הזה יושב:</p>
+  <div class="grid">
+    <div class="card"><h3>מחשב אחד (מתחילים מכאן)</h3><p>הקובץ נמצא בתיקיית המסמכים של המורה. זו האפשרות הכי פשוטה ובטוחה.</p></div>
+    <div class="card"><h3>תיקייה משותפת ברשת של הסמינר</h3><p>אם יש רשת פנימית, שמים את הקובץ שם וכל מחשב פותח אותו. בלי אינטרנט, רק רשת. <b>התנאי:</b> רק מחשב אחד עורך בכל רגע, והתוכנה תנעל את הקובץ כדי לשמור על זה.</p></div>
+    <div class="card"><h3>דיסק און קי</h3><p>מעתיקים את הקובץ ולוקחים אותו למחשב אחר. זה עובד, אבל צריך להקפיד לא לעבוד על שני עותקים שונים.</p></div>
+  </div>
+  <p class="why">ההחלטה: בונים למחשב אחד, אבל המורה תוכל לבחור איפה הקובץ יישב. ככה המעבר לרשת אחר כך הוא רק הגדרה, בלי לבנות כלום מחדש.</p>
+</div></section>
+
+<section class="band" id="data"><div class="wrap">
+  <h2>ארבע רשימות שמחוברות זו לזו</h2>
+  <p>כל המידע נשמר בארבע רשימות. "בחירה" היא השורה שמחברת בין בת, תוכנית ותפקיד:</p>
+  <table class="stack">
+    <thead><tr><th>רשימה</th><th>מה יש בכל שורה</th><th>דוגמה</th></tr></thead>
+    <tbody>
+      <tr><td><b>בנות</b></td><td>שם, משפחה, כיתה, שנת כניסה לסמינר</td><td>רחל כהן, כיתה ב׳2, נכנסה בתשפ״ו</td></tr>
+      <tr><td><b>תוכניות</b></td><td>שם האירוע, תאריך, שנת לימודים. נוצרת אוטומטית כשמקלידים תוכנית חדשה</td><td>מחנה, כסלו תשפ״ז</td></tr>
+      <tr><td><b>תפקידים</b></td><td>סוג התפקיד. משתנה משנה לשנה, ונוצר אוטומטית כשמקלידים תפקיד חדש</td><td>קליפ</td></tr>
+      <tr><td><b>בחירות</b></td><td>איזו בת, באיזו תוכנית, באיזה תפקיד, ומי בחרה (לא חובה)</td><td>רחל, מחנה, קליפ, בנות ג׳1</td></tr>
+    </tbody>
+  </table>
+  <p class="why">למה ככה? כל דבר נכתב פעם אחת. אם משנים שם של תפקיד, השינוי מתעדכן בכל הבחירות שלו, ואין הקלדה כפולה של שמות.</p>
+  <p>הקובץ נשמר אוטומטית אחרי כל שינוי, ונשמר גם <b>גיבוי יומי</b> בתיקייה נפרדת, כך שגם טעות או מחיקה בטעות אפשר לשחזר.</p>
+</div></section>
+
+<section class="band alt" id="screens"><div class="wrap">
+  <h2>חמישה מסכים, והראשון בנוי לפי הדף שהמורה מקבלת</h2>
+  <h3>הזנת דף בחירות (המסך שהמורה הכי משתמשת בו)</h3>
+  <div class="flow"><span>בוחרת או מקלידה תוכנית</span><em>←</em><span>בוחרת או מקלידה תפקיד</span><em>←</em><span>מקלידה שם: התוכנה משלימה</span><em>←</em><span>ליד כל שם מופיע כמה פעמים נבחרה ומתי</span><em>←</em><span>מאשרת או מחליפה</span></div>
+  <p>ככה המורה רואה את הבעיה <b>בזמן שהיא מקלידה</b> את הדף, לפני שהיא מאשרת: "רחל נבחרה 4 פעמים השנה, פעמיים לריקוד".</p>
+  <p>אם התוכנית או התפקיד עוד לא קיימים, הם נוצרים אוטומטית בשמירה. לפני השמירה התוכנה כותבת "ייווצר תפקיד חדש: קליפ", כדי ששגיאת כתיב לא תיצור תפקיד כפול.</p>
+  <div class="grid">
+    <div class="card"><h3>חיפוש בת</h3><p>מקלידים שם ורואים את כל ההיסטוריה שלה: תוכנית, תפקיד, תאריך ומי בחרה.</p></div>
+    <div class="card"><h3>מי לא נבחרה</h3><p>רשימת הבנות שעוד לא נבחרו, השנה או בכלל, עם סינון לפי כיתה או שנתון.</p></div>
+    <div class="card"><h3>ניהול</h3><p>הוספה ועריכה של בנות, תוכניות ותפקידים, וייבוא רשימת בנות מאקסל.</p></div>
+    <div class="card"><h3>גיבוי וייצוא</h3><p>שמירת עותק בכפתור אחד, שחזור מגיבוי, וייצוא לאקסל להדפסה.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="changes"><div class="wrap">
+  <h2>כל בחירה אפשר לערוך או למחוק</h2>
+  <p>הדף שהמורה מקבלת משתנה לפעמים. בת מוותרת, מחליפים לה תפקיד, או שהייתה טעות בהקלדה. לכן ליד כל בחירה יש שני כפתורים:</p>
+  <div class="grid">
+    <div class="card"><h3>עריכה</h3><p>משנים את התפקיד או את "מי בחרה". למשל: עברה מריקוד לשירה.</p></div>
+    <div class="card"><h3>מחיקה</h3><p>הבת לא נמצאת בסוף בתפקיד, למשל כי ויתרה או כי הייתה טעות. כל השורה נמחקת. התוכנה שואלת "בטוחה?" לפני שהיא מוחקת.</p></div>
+  </div>
+  <p>אפשר לעדכן גם את הפרטים של בת (שם, כיתה) ושל תוכנית (שם, תאריך), במסך הניהול.</p>
+</div></section>
+
+<section class="band alt" id="score"><div class="wrap">
+  <h2>התוכנה מראה עובדות, והמורה מחליטה</h2>
+  <p>אין ניקוד ואין חישובים. ליד כל בת התוכנה מראה פשוט <b>כמה פעמים נבחרה ומתי</b>, ואת רשימת הבחירות עצמן:</p>
+  <p class="ex">דוגמה: "רחל כהן – נבחרה 3 פעמים: ריקוד בחנוכה תשפ״ז, שירה בפורים תשפ״ו, הצגה בחנוכה תשפ״ה".</p>
+  <p>בנוסף יש מסך עם <b>רשימת הבנות שעוד לא נבחרו</b>: השנה, או בכלל. אפשר לסנן אותה לפי כיתה או שנתון.</p>
+  <p class="why">המורה מכירה את הבנות ואת התוכניות, אז ההחלטה אם זה בסדר לבחור בת שוב נשארת אצלה. התוכנה רק דואגת שהמידע יהיה מולה.</p>
+</div></section>
+
+<section class="band" id="years"><div class="wrap">
+  <h2>התוכנה מחשבת את השנה בסמינר לבד</h2>
+  <p>לכל בת שומרים רק את <b>שנת הכניסה</b>. משנת הכניסה התוכנה יודעת אם היא בשנה א׳, ב׳ או ג׳. כשמתחילה שנת לימודים חדשה כולן "עולות" אוטומטית, ומי שסיימה עוברת לארכיון ולא מופיעה ברשימות. ההיסטוריה שלה לא נמחקת.</p>
+  <p>כל בחירה שומרת את שנת הלימודים שבה היא נעשתה. ככה המורה רואה "נבחרה בתשפ״ה" ויודעת שזה היה לפני שנתיים.</p>
+</div></section>
+
+<section class="band alt" id="plan"><div class="wrap">
+  <h2>שישה שלבים, ובסוף כל אחד יש משהו שעובד</h2>
+  <ol class="steps">
+    <li><span class="num">1</span><div><b>שלד ונתוני דמה.</b> מקימים את הפרויקט, חלון ריק נפתח, ומייצרים 600 בנות מדומות ו־20 תוכניות לדוגמה.</div></li>
+    <li><span class="num">2</span><div><b>חיפוש בת.</b> המסך הראשון: מקלידים שם ורואים היסטוריה.</div></li>
+    <li><span class="num">3</span><div><b>הזנת דף בחירות.</b> השלמה אוטומטית של שמות, ותוכניות ותפקידים חדשים שנוצרים לבד. וגם עריכה ומחיקה של בחירות.</div></li>
+    <li><span class="num">4</span><div><b>מי לא נבחרה.</b> המסך שמראה את הבנות שעוד לא נבחרו, עם סינונים.</div></li>
+    <li><span class="num">5</span><div><b>ניהול, גיבוי ואקסל.</b> ייבוא הבנות האמיתיות, גיבויים וייצוא.</div></li>
+    <li><span class="num">6</span><div><b>קובץ התקנה.</b> אורזים לקובץ התקנה ל־Windows ובודקים על המחשב של המורה.</div></li>
+  </ol>
+  <p class="why">אפשר להוסיף דברים גם אחרי שהתוכנה מוכנה, למשל סיסמה, דוחות או עבודה ברשת. המבנה של השכבות והרשימות בנוי כך שתוספת כזו לא תשבור את מה שכבר קיים.</p>
+</div></section>
+
+<section class="band" id="need"><div class="wrap">
+  <h2>מה צריך כדי להתחיל</h2>
+  <div class="grid">
+    <div class="card"><h3>אצלך, לפיתוח</h3><p>VS Code, שכבר יש לך. Node.js, תוכנה חינמית שמריצה JavaScript על המחשב (נתקין יחד). ותיקייה לפרויקט.</p></div>
+    <div class="card"><h3>אצל המורה</h3><p>מחשב עם Windows וקובץ ההתקנה, וזהו. לא צריך אינטרנט ולא צריך להתקין שום דבר אחר.</p></div>
+    <div class="card"><h3>ממך, בשלב 3</h3><p>רשימת התפקידים, שמות הכיתות, ואיך כותבים שנה (למשל תשפ״ז).</p></div>
+  </div>
+</div></section>
+</main>
+</body>
+</html>

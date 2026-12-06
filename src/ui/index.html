@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title>במה לכולן</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>במה לכולן</h1>
+    <span id="year" class="year"></span>
+    <nav class="tabs" role="tablist">
+      <button class="tab" type="button" role="tab" data-view="search">חיפוש בת</button>
+      <button class="tab" type="button" role="tab" data-view="entry">הזנת בחירות</button>
+      <button class="tab" type="button" role="tab" data-view="notchosen">מי לא נבחרה</button>
+      <button class="tab" type="button" role="tab" data-view="summary">סיכום</button>
+      <button class="tab" type="button" role="tab" data-view="manage">ניהול</button>
+    </nav>
+  </header>
+
+  <main>
+    <p id="status" class="status">טוען נתונים...</p>
+
+    <!-- הזנת בחירות -->
+    <section id="view-entry" class="view" hidden>
+      <div class="entry-form">
+        <div class="field">
+          <label for="e-program">תוכנית</label>
+          <input id="e-program" list="dl-programs"  autocomplete="off">
+          <span id="e-program-hint" class="hint"></span>
+        </div>
+        <div class="field">
+          <label for="e-role">תפקיד</label>
+          <input id="e-role" list="dl-roles"  autocomplete="off">
+          <span id="e-role-hint" class="hint"></span>
+        </div>
+        <div class="field">
+          <label for="e-chosenby">מי בחרה <span class="optional"></span></label>
+          <input id="e-chosenby" list="dl-chosenby"  autocomplete="off">
+        </div>
+      </div>
+
+      <div class="girls-box">
+        <label for="e-girl">בנות שנבחרו לתפקיד</label>
+        <div class="picker">
+          <input id="e-girl" type="search" placeholder="הקלידי שם ולחצי Enter" autocomplete="off">
+          <ul id="e-suggest" class="suggest" hidden></ul>
+        </div>
+        <p id="e-staged-empty" class="empty">עוד לא נוספו בנות. הקלידי שם, בחרי מהרשימה, והיא תופיע כאן.</p>
+        <ul id="e-staged" class="staged-list"></ul>
+        <div class="save-row">
+          <button id="e-save" class="btn primary" type="button" disabled>שמירה</button>
+          <span id="e-save-hint" class="hint"></span>
+        </div>
+      </div>
+
+      <h2 id="e-existing-title" hidden></h2>
+      <div id="e-existing"></div>
+
+      <datalist id="dl-programs"></datalist>
+      <datalist id="dl-roles"></datalist>
+      <datalist id="dl-chosenby"></datalist>
+    </section>
+
+    <!-- חיפוש בת -->
+    <section id="view-search" class="view" hidden>
+      <div class="search-bar">
+        <input id="search-input" type="search" placeholder="שם פרטי, שם משפחה, או שניהם..." autocomplete="off" aria-label="חיפוש בת">
+        <select id="grade-filter" aria-label="סינון לפי שנתון">
+          <option value="">כל השנתונים</option>
+          <option value="1">א׳</option>
+          <option value="2">ב׳</option>
+          <option value="3">ג׳</option>
+        </select>
+      </div>
+      <div class="search-layout">
+        <div class="results-pane">
+          <p id="results-count" class="results-count"></p>
+          <ul id="results" class="results"></ul>
+        </div>
+        <article id="girl" class="girl">
+          <p class="empty">בחרי בת מהרשימה כדי לראות את כל הפעמים שבחרו אותה.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- מי לא נבחרה -->
+    <section id="view-notchosen" class="view" hidden>
+      <div class="nc-bar">
+        <div class="segmented" role="radiogroup" aria-label="תקופה">
+          <label><input type="radio" name="nc-mode" value="year" checked> לא נבחרו השנה</label>
+          <label><input type="radio" name="nc-mode" value="ever"> לא נבחרו אף פעם</label>
+        </div>
+        <select id="nc-grade" aria-label="סינון לפי שנתון">
+          <option value="">כל השנתונים</option>
+          <option value="1">א׳</option>
+          <option value="2">ב׳</option>
+          <option value="3">ג׳</option>
+        </select>
+        <select id="nc-class" aria-label="סינון לפי כיתה"></select>
+      </div>
+      <h2 id="nc-title"></h2>
+      <div id="nc-groups" class="nc-groups"></div>
+    </section>
+
+    <!-- ניהול -->
+    <section id="view-manage" class="view" hidden>
+      <nav class="subtabs" aria-label="ניהול">
+        <button class="subtab" type="button" data-panel="girls">בנות</button>
+        <button class="subtab" type="button" data-panel="import">ייבוא מאקסל</button>
+        <button class="subtab" type="button" data-panel="roles">תפקידים</button>
+        <button class="subtab" type="button" data-panel="programs">תוכניות</button>
+        <button class="subtab" type="button" data-panel="backups">גיבויים</button>
+      </nav>
+
+      <!-- בנות -->
+      <div id="panel-girls" class="panel">
+        <div class="add-girl">
+          <h3>הוספת בת</h3>
+          <div class="add-row">
+            <input id="m-first" placeholder="שם פרטי" aria-label="שם פרטי" autocomplete="off">
+            <input id="m-last" placeholder="שם משפחה" aria-label="שם משפחה" autocomplete="off">
+            <select id="m-grade" aria-label="שנתון">
+              <option value="">שנתון</option>
+              <option value="1">א׳</option>
+              <option value="2">ב׳</option>
+              <option value="3">ג׳</option>
+            </select>
+            <input id="m-class" class="short" placeholder="כיתה" aria-label="כיתה" autocomplete="off">
+            <button id="m-add" class="btn primary" type="button">הוספה</button>
+          </div>
+        </div>
+        <div class="search-bar">
+          <input id="m-filter" type="search" placeholder="חיפוש בת לעריכה..." aria-label="חיפוש בת" autocomplete="off">
+          <select id="m-filter-grade" aria-label="סינון לפי שנתון">
+            <option value="">כל השנתונים</option>
+            <option value="1">א׳</option>
+            <option value="2">ב׳</option>
+            <option value="3">ג׳</option>
+          </select>
+        </div>
+        <p id="m-count" class="results-count"></p>
+        <table class="manage-table"><tbody id="m-girls"></tbody></table>
+      </div>
+
+      <!-- ייבוא -->
+      <div id="panel-import" class="panel" hidden>
+        <p>בוחרים קובץ אקסל (xlsx) או CSV עם רשימת הבנות. התוכנה תנסה לזהות לבד את העמודות: שם פרטי, שם משפחה, שנתון וכיתה. אם היא טעתה, אפשר לתקן בתפריט שמעל כל עמודה.</p>
+        <button id="imp-pick" class="btn primary" type="button">בחירת קובץ...</button>
+        <div id="imp-work" hidden>
+          <p id="imp-file" class="results-count"></p>
+          <label class="check"><input id="imp-header" type="checkbox"> השורה הראשונה בקובץ היא כותרות (לא בת)</label>
+          <div id="imp-table" class="scroll"></div>
+          <p id="imp-summary" class="imp-summary"></p>
+          <p id="imp-bygrade" class="hint"></p>
+          <details id="imp-problems-wrap" hidden>
+            <summary>שורות שלא ייובאו</summary>
+            <ul id="imp-problems" class="imp-problems"></ul>
+          </details>
+          <label class="check"><input id="imp-wipe" type="checkbox"> למחוק את כל הנתונים הקיימים לפני הייבוא (לייבוא הראשון, במקום נתוני הדמה)</label>
+          <p id="imp-wipe-warn" class="warn-box" hidden>יימחקו כל הבנות, הבחירות, התוכניות והתפקידים שיש עכשיו בתוכנה. לפני כן יישמר גיבוי.</p>
+          <button id="imp-run" class="btn primary" type="button">ייבוא</button>
+        </div>
+      </div>
+
+      <!-- תפקידים -->
+      <div id="panel-roles" class="panel" hidden>
+        <p class="hint">אם בטעות נוצרו שני תפקידים לאותו דבר (למשל "רקוד" ו"ריקוד"), לחצי "איחוד" וכל הבחירות יעברו לתפקיד אחד.</p>
+        <table class="manage-table"><tbody id="m-roles"></tbody></table>
+      </div>
+
+      <!-- תוכניות -->
+      <div id="panel-programs" class="panel" hidden>
+        <table class="manage-table"><tbody id="m-programs"></tbody></table>
+      </div>
+
+      <!-- גיבויים -->
+      <div id="panel-backups" class="panel" hidden>
+        <p>בכל פתיחה של התוכנה נשמר גיבוי אוטומטי, וגם לפני ייבוא ולפני שחזור. נשמרים 30 הגיבויים האחרונים.</p>
+        <div class="add-row">
+          <button id="b-create" class="btn primary" type="button">גיבוי עכשיו</button>
+          <button id="b-folder" class="btn secondary" type="button">פתיחת תיקיית הגיבויים</button>
+        </div>
+        <table class="manage-table"><tbody id="b-list"></tbody></table>
+        <p id="b-dir" class="file"></p>
+      </div>
+    </section>
+
+    <!-- סיכום -->
+    <section id="view-summary" class="view" hidden>
+      <section id="summary" class="cards"></section>
+      <h2>תוכניות</h2>
+      <table>
+        <thead><tr><th>תוכנית</th><th class="n">תפקידים</th><th class="n">בנות שנבחרו</th></tr></thead>
+        <tbody id="programs"></tbody>
+      </table>
+      <h2>בנות לפי שנתון</h2>
+      <table>
+        <thead><tr><th>שנתון</th><th class="n">בנות</th><th class="n">נבחרו לפחות פעם אחת</th><th class="n">לא נבחרו אף פעם</th></tr></thead>
+        <tbody id="grades"></tbody>
+      </table>
+      <p id="file" class="file"></p>
+    </section>
+  </main>
+
+  <script src="../shared/years.js"></script>
+  <script src="helpers.js"></script>
+  <script src="summary.js"></script>
+  <script src="search.js"></script>
+  <script src="entry.js"></script>
+  <script src="notchosen.js"></script>
+  <script src="manage.js"></script>
+  <script src="import.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "name": "bama-lekulan",
+  "version": "1.0.0",
+  "description": "במה לכולן – מעקב אחרי בחירת בנות לתפקידים בתוכניות הסמינר",
+  "author": "Bama Lekulan",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "seed": "node scripts/seed.js",
+    "seed:force": "node scripts/seed.js --force",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "org.bamalekulan.app",
+    "productName": "Bama Lekulan",
+    "copyright": "במה לכולן",
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "assets/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "במה לכולן",
+      "uninstallDisplayName": "במה לכולן",
+      "installerLanguages": ["he_IL"],
+      "language": "1037",
+      "artifactName": "BamaLekulan-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "BamaLekulan-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

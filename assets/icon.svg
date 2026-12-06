@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9384cc"/>
+      <stop offset="1" stop-color="#5e4f9a"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3eeff" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#f3eeff" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4b3f82"/>
+      <stop offset="1" stop-color="#7464b0"/>
+    </linearGradient>
+  </defs>
+  <!-- רקע -->
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="url(#bg)"/>
+  <!-- אלומת זרקור -->
+  <path d="M226 60 L286 60 L410 400 L102 400 Z" fill="url(#beam)"/>
+  <!-- וילונות בצדדים -->
+  <path d="M16 112 Q16 16 112 16 L150 16 Q120 210 168 420 L16 420 Z" fill="url(#curtain)"/>
+  <path d="M496 112 Q496 16 400 16 L362 16 Q392 210 344 420 L496 420 Z" fill="url(#curtain)"/>
+  <!-- במה -->
+  <path d="M16 404 H496 V400 Q496 496 400 496 H112 Q16 496 16 400 Z" fill="#3a3166"/>
+  <ellipse cx="256" cy="404" rx="176" ry="30" fill="#d8cdf4"/>
+  <!-- כוכב -->
+  <path d="M256 196 L277 252 L336 254 L289 290 L306 347 L256 314 L206 347 L223 290 L176 254 L235 252 Z" fill="#ffffff"/>
+</svg>
